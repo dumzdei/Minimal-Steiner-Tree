@@ -94,6 +94,8 @@ public:
 	void union_set(std::string u, std::string v); // <--- what is it? 
 	void kruskal();
 	void primma();
+	void createCandidateNodesToSteiner(std::string& GenerateType);
+	void buildI1STree();
 };
 
 class Process

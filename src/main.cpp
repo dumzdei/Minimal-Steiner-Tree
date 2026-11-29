@@ -45,6 +45,14 @@ int main(int argc, char* argv[])
             graph->kruskal();
     }
     //std::for_each(std::execution::par, work->graphs.begin(), work->graphs.end(), []() {});
+
+   if(work->lib.steiner_params.hanan_grid_enabled == true)
+       for (Graph* graph : work->graphs)
+           graph->createCandidateNodesToSteiner(work->lib.steiner_params.point_generation);
+
+    if (work->lib.steiner_params.algorithm == "hanan_grid_greedy")
+        for (Graph* graph : work->graphs)
+            graph->buildI1STree();
  
     if (!out.is_open()) {
         return 1;
