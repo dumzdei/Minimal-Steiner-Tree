@@ -3,6 +3,8 @@
 #include <iostream>
 #include <fstream>
 #include <execution> 
+#include "./mstAlgorithms.hpp"
+#include "./SteinerAlgorithms.hpp"
 
 
 int main(int argc, char* argv[])
@@ -38,11 +40,11 @@ int main(int argc, char* argv[])
     if (work->lib.steiner_params.mst_method == "prim")
     {
         for (Graph* graph : work->graphs)
-            graph->primma();
+            Primma(graph);
     }
     else {
         for (Graph* graph : work->graphs)
-            graph->kruskal();
+            Kruskal(graph);
     }
     //std::for_each(std::execution::par, work->graphs.begin(), work->graphs.end(), []() {});
 
@@ -52,7 +54,7 @@ int main(int argc, char* argv[])
 
     if (work->lib.steiner_params.algorithm == "hanan_grid_greedy")
         for (Graph* graph : work->graphs)
-            graph->buildI1STree();
+           
  
     if (!out.is_open()) {
         return 1;
