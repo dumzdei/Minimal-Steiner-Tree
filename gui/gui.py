@@ -81,6 +81,7 @@ class ResultWindow(QMainWindow):
             if not isinstance(net, dict):
                 continue
             net_id = str(net.get("net_id", f"N{index + 1}"))
+            last_segment: tuple[float, float, float, float] | None = None
             for edge in net.get("edges", []):
                 try:
                     start, end = edge["from"], edge["to"]
@@ -91,7 +92,10 @@ class ResultWindow(QMainWindow):
                 segments.append([(x1, y1), (x2, y2)])
                 colors.append(NET_COLORS[index % len(NET_COLORS)])
                 points.update(((x1, y1), (x2, y2)))
-            labels.append(((x1 + x2) / 2, (y1 + y2) / 2, net_id))
+                last_segment = (x1, y1, x2, y2)
+            if last_segment is not None:
+                x1, y1, x2, y2 = last_segment
+                labels.append(((x1 + x2) / 2, (y1 + y2) / 2, net_id))
         if segments:
             self.axes.add_collection(LineCollection(segments, colors=colors, linewidths=2.2))
             xs, ys = zip(*points)

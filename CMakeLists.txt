@@ -22,7 +22,7 @@ add_executable(SteinerTree ${ALL_PROJECT_FILES})
 include(CTest)
 if(BUILD_TESTING)
     add_executable(GraphStructTests
-        tests/cpp/graph_struct_tests.cpp
+        tests/cpp_tests/graph_struct_tests.cpp
         src/core/GraphStruct.cpp
     )
     target_include_directories(GraphStructTests PRIVATE
@@ -30,8 +30,29 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/core
     )
     add_test(NAME GraphStructTests COMMAND GraphStructTests)
-endif()
 
+    add_executable(ConfigurationTests
+        tests/cpp_tests/configuration_tests.cpp
+    )
+    target_include_directories(ConfigurationTests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/core
+    )
+    add_test(NAME ConfigurationTests COMMAND ConfigurationTests)
+
+    add_executable(AlgorithmTests
+        tests/cpp_tests/algorithm_tests.cpp
+        src/core/GraphStruct.cpp
+        src/algorithms/mst_baseline.cpp
+        src/algorithms/hanan.cpp
+    )
+    target_include_directories(AlgorithmTests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/core
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/algorithms
+    )
+    add_test(NAME AlgorithmTests COMMAND AlgorithmTests)
+endif()
 
 set_target_properties(SteinerTree PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY         "${CMAKE_CURRENT_SOURCE_DIR}"

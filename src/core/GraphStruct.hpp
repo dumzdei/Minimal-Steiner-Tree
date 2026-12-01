@@ -1,9 +1,11 @@
+#pragma once
+
 #include "Configuration.hpp"
 #include <map>
-#include <string>
-#include <vector>
 #include <set>
+#include <string>
 #include <unordered_map>
+#include <vector>
 
 /**
  * @file GraphStruct.hpp
