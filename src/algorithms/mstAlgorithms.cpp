@@ -5,7 +5,7 @@ bool compare(const Edge* _edge1, const Edge* _edge2)
 	return _edge1->distance < _edge2->distance;
 }
 
-void Kruskal(Graph* graph_)
+void mst::Kruskal(Graph* graph_)
 {
 	std::sort(graph_->edges.begin(), graph_->edges.end(), compare);
 
@@ -20,9 +20,6 @@ void Kruskal(Graph* graph_)
 		else continue;
 	}
 }
-
-
-
 
 struct CompareEdges
 {
@@ -45,12 +42,12 @@ void Graph::union_set(std::string u, std::string v)
 }
 
 
-void Primma(Graph* graph_)
+void mst::Primma(Graph* graph_)
 {
 	std::unordered_set<std::string> visited;
 	std::priority_queue<Edge*, std::vector<Edge*>, CompareEdges> pq;
 
-	Edge zero_edge = Edge(graph_->nodes[0], graph_-> nodes[0]);
+	Edge zero_edge = Edge(graph_->nodes[0], graph_->nodes[0]);
 
 	pq.push(&zero_edge);
 

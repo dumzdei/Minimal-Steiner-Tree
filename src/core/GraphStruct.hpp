@@ -18,9 +18,9 @@ struct Node
 {
 public:
 	int			x = 0,
-		y = 0;
+				y = 0;
 	std::string layer,
-		id;
+				id;
 	bool steiner = false;
 
 	/**
@@ -51,8 +51,8 @@ public:
 struct Edge
 {
 public:
-	Node* from,
-		* to;
+	Node	*from,
+			*to;
 
 	int		distance = 0;
 
@@ -105,11 +105,11 @@ public:
 	std::vector<Node*>	nodes = {}; //all nodes stores here. dont use 'delete' to any containers
 
 	std::vector<Edge*>	edges = {}, //input.  all edges stores here. dont use 'delete' to any containers
-		mst = {}, //mst. stores edges from 'edges'. dont delete from here
-		steiner = {}; //steiner tree.
+						mst = {}, //mst. stores edges from 'edges'. dont delete from here
+						steiner = {}; //steiner tree.
 
 	double				weight = {};
-	std::vector<Node*>		CandidateNodesToSteiner; // stores steiner nodes. dont have elements from 'nodes'. there are can be deleted.
+	std::vector<Node*>	CandidateNodesToSteiner; // stores steiner nodes. dont have elements from 'nodes'. there are can be deleted.
 
 
 	std::unordered_map<std::string, std::vector<Edge*>> adj;
@@ -117,25 +117,11 @@ public:
 public:
 	Graph(Process* work, const Net& net);
 	~Graph();
-
 	std::string& find_set(std::string& i);
 	void union_set(std::string u, std::string v);
 	void createCandidateNodesToSteiner(std::string& GenerateType);
-	// <--- what is it? 
+	
 };
 
-class Process
-{
-public:
-	Library				lib;
-	std::vector<Graph*>	graphs;
-public:
-	~Process();
 
-	bool isEdgeCrossObstacles(const Edge* _edge);
-	void parseGraphs(); //create graph and adding it to vector graphs
-	//void parseGraphsHanan();
-	//void readGraphsFromFile(std::istream& in);
-	void writeGraphsToFile(std::ostream& out);
-};
 

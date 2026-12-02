@@ -7,5 +7,8 @@
 #include <unordered_set>
 #include <queue>
 
-void Kruskal(Graph* graph_);
-void Primma(Graph* graph_);
+namespace mst
+{
+	void Kruskal(Graph* graph_);
+	void Primma(Graph* graph_);
+};

@@ -157,7 +157,7 @@ int evaluate_candidate_mst(
     return total_weight;
 }
 
-void algorithm::iterative_refinement(Graph* graph_) {
+void algorithm::Iterative_refinement(Graph* graph_) {
     if (graph_->nodes.size() < 3 || graph_->CandidateNodesToSteiner.empty()) {
         return;
     }
