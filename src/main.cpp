@@ -24,8 +24,6 @@ int main(int argc, char* argv[])
         nlohmann::json j = nlohmann::json::parse(in);
         lib = j.get<Library>();
         std::cout << "Data from " << input_path << " successfully loaded" << std::endl;
-        work->lib = lib;
-        std::cout << "Data from " << input_path << "successfully loaded" << std::endl;
     }
     catch (const nlohmann::json::exception& e) {
         std::cerr << "Failed to parse JSON (ID: " << e.id << "): " << e.what() << std::endl;

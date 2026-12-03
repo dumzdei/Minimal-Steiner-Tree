@@ -70,7 +70,37 @@ void Process::buildTreesForGraphs()
 
 	}
 }
+void Process::writeGraphsToFile(std::ostream& out) {
+	json root;
+	root["nets"] = json::array();
 
+	for (const auto& graph : graphs) {
+		json net_json;
+		net_json["net_id"] = graph->net_id;
+		net_json["edges"] = json::array();
+
+		for (const auto& edge : graph->steiner) {
+			json edge_json;
+
+			edge_json["from"] = {
+			{ "x", edge->from->x },
+			{ "y", edge->from->y }
+			};
+
+			edge_json["to"] = {
+			{ "x", edge->to->x },
+			{ "y", edge->to->y }
+			};
+
+			net_json["edges"].push_back(edge_json);
+		}
+		root["nets"].push_back(net_json);
+
+	}
+
+	out << root.dump(2) << std::endl;
+};
+/* –аскоментировать код (тут написан новый вывод)
 void Process::writeGraphsToFile(std::ostream& out) {
 	json root;
 	root["nets"] = json::array();
@@ -114,7 +144,7 @@ void Process::writeGraphsToFile(std::ostream& out) {
 	}
 
 	out << root.dump(2) << std::endl;
-}
+};*/
 
 bool Process::isEdgeCrossObstacles(const Edge* _edge)
 {

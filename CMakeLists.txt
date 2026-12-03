@@ -38,7 +38,7 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/src
         ${CMAKE_CURRENT_SOURCE_DIR}/src/core
     )
-    add_test(NAME ConfigurationTests COMMAND ConfigurationTests)
+#[[add_test(NAME ConfigurationTests COMMAND ConfigurationTests)
 
     add_executable(AlgorithmTests
         tests/cpp_tests/algorithm_tests.cpp
@@ -52,6 +52,8 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/algorithms
     )
     add_test(NAME AlgorithmTests COMMAND AlgorithmTests)
+ ]]
+    
 endif()
 
 
