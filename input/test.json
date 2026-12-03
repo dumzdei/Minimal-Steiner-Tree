@@ -189,13 +189,17 @@
     "mst_method": "prim",
     "mst_baseline": true,
     "improvement_iterations": 10,
-    "convergence_tol": 1e-4,
+    "convergence_tol": 0.0001,
     "allow_diagonal": false,
     "bend_penalty": 0.5,
     "preferred_direction_enforcement": false,
     "max_steiner_points": 50,
     "min_improvement_percent": 0.5,
     "post_optimization": true,
-    "post_opt_methods": [ "edge_replacement", "node_shifting", "segment_merging" ]
+    "post_opt_methods": [
+      "edge_replacement",
+      "node_shifting",
+      "segment_merging"
+    ]
   }
 }

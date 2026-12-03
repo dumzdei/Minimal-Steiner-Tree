@@ -2,6 +2,7 @@ __pycache__
 
 /SteinerTree.exe
 /SteinerTree
+/SteinerTreeGUI/*
 
 
 build/

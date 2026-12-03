@@ -15,13 +15,20 @@ Python-пайплайн и валидатор готовы. На данном э
 
 ## Требования
 
-1. Python 3 для запуска пайплайна. 
+1. Python 3.14 или новее.
 2. CMake версии 3.15 или выше.
 3. Компилятор C++ с поддержкой C++17.
+4. Для GUI требуются `PyQt6`, `matplotlib` и `PyInstaller`.
+
+При первом запуске `pipeline.py --gui` пайплайн создаёт `.venv` и автоматически устанавливает эти зависимости. Для этого необходим доступ к PyPI.
 
 ## Сборка
 
-`CMakeLists.txt` должен быть настроен так, что после успешной сборки исполняемый файл должен появиться в корне проекта как `SteinerTree.exe`.
+Цель `SteinerTree` создаёт консольную программу `SteinerTree.exe` в корне проекта.
+
+Цель `SteinerTreeGUI` собирает автономный GUI в папку `SteinerTreeGUI/`. Главный файл приложения — `SteinerTreeGUI/SteinerTreeGUI.exe`; рядом с ним располагается необходимый `SteinerTree.exe` и папка `input/`.
+
+`SteinerTreeGUI` не включена в цель `ALL`: обычная сборка C++ не тратит время на упаковку Python-приложения. Соберите её явно из CMake или запустите GUI через пайплайн — он сам настроит CMake и соберёт эту цель, если исполняемый файл ещё отсутствует.
 
 ## Контракт C++-программы
 
@@ -73,12 +80,20 @@ C++-часть должна:
 
 Для каждого `net_id` из входного `nets` нужен один объект результата. Каждое ребро содержит `from` и `to` с числовыми координатами `x` и `y`. Терминалы одной сети могут соединяться через точки Штейнера, но все исходные терминалы сети должны находиться в одной связной компоненте рёбер.
 
-## Запуск пайплайна
+## Запуск
 
-После реализации контракта C++-программы выполните:
+### Графический интерфейс
 
 ```powershell
-python pipeline.py input\test.json output\result.json
+.\.venv\Scripts\python.exe pipeline.py --gui
+```
+
+Команда не принимает входные или выходные файлы. Если `SteinerTreeGUI/SteinerTreeGUI.exe` отсутствует, пайплайн создаёт `.venv` (при необходимости), устанавливает зависимости GUI, настраивает CMake, собирает цель `SteinerTreeGUI` и открывает приложение.
+
+### Консольный пайплайн
+
+```powershell
+.\.venv\Scripts\python.exe pipeline.py input\test.json output\result.json
 ```
 
 При первом запуске пайплайн автоматически настроит CMake и соберёт `SteinerTree.exe`. Аргументы задаются повторяющимися парами:
@@ -90,7 +105,7 @@ python pipeline.py input\test.json output\result.json
 Несколько запусков за одну команду:
 
 ```powershell
-python pipeline.py input\test.json output\mst.json input\test.json output\result.json
+.\.venv\Scripts\python.exe pipeline.py input\test.json output\mst.json input\test.json output\result.json
 ```
 
 Пайплайн создаёт родительскую папку для выходного файла, запускает C++-программу и затем проверяет структуру JSON, набор сетей и связность терминалов.

@@ -72,10 +72,3 @@ Node::Node(const Terminal& term) {
 	this->layer = term.layer;
 	this->id = term.id;
 }
-
-
-
-
-
-
-
