@@ -34,10 +34,7 @@ public:
         else if (lib.steiner_params.mst_method == "kruskal") {
             mstType = MstBuldingType::kruskal;
         }
-        else {
-            throw std::invalid_argument("Unknown MST method: " + lib.steiner_params.mst_method);
-        }
-
+     
         //Steiner
         const std::string& algo = lib.steiner_params.algorithm;
         if (algo == "hanan_grid_greedy") {

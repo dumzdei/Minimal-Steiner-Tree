@@ -209,9 +209,9 @@ void algorithm::Iterative_refinement(Graph* graph_) {
         graph_->CandidateNodesToSteiner.erase(graph_->CandidateNodesToSteiner.begin() + best_cand_idx);
         graph_->nodes.push_back(chosen_steiner);
 
-        // 3. Обновляем graph->mst и сохраняем новые рёбра в graph->edges
+        // 3. Обновляем graph->steiner и сохраняем новые рёбра в graph->edges
         // Используем кэш существующих рёбер, чтобы не плодить дубликаты в graph->edges
-        graph_->mst.clear();
+        graph_->steiner.clear();
         for (const auto& p : best_mst_pairs) {
             Edge* found_edge = nullptr;
             for (Edge* existing : graph_->edges) {
@@ -226,7 +226,7 @@ void algorithm::Iterative_refinement(Graph* graph_) {
                 found_edge = new Edge(p.first, p.second);
                 graph_->edges.push_back(found_edge);
             }
-            graph_->mst.push_back(found_edge);
+            graph_->steiner.push_back(found_edge);
         }
 
         current_weight -= best_gain;

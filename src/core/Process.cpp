@@ -31,9 +31,9 @@ void Process::createGraphsFromFile()
 
 void Process::buildTreesForGraphs()
 {
-	for (auto& graph_ : this->graphs)
+	for (auto& graph_ : graphs)
 	{
-		switch (this->mstType)
+		switch (mstType)
 		{
 		case MstBuldingType::kruskal:
 			mst::Kruskal(graph_);
@@ -50,7 +50,7 @@ void Process::buildTreesForGraphs()
 		graph_->createCandidateNodesToSteiner(d);
 
 		//Steiner Tree:
-		switch (this->steinerType)
+		switch (steinerType)
 		{
 		case SteinerTreeBuldingType::flute:
 			algorithm::Flute(graph_);
@@ -60,6 +60,9 @@ void Process::buildTreesForGraphs()
 			break;
 		case SteinerTreeBuldingType::iterative_refinement:
 			algorithm::Iterative_refinement(graph_);
+			break;
+		case SteinerTreeBuldingType::hanan_grid_greedy:
+			algorithm::Hanan_grid_greedy(graph_);
 			break;
 		default:
 			break;
@@ -72,33 +75,46 @@ void Process::writeGraphsToFile(std::ostream& out) {
 	json root;
 	root["nets"] = json::array();
 
-	for (const auto& graph : graphs) {
-		json net_json;
-		net_json["net_id"] = graph->net_id;
-		net_json["edges"] = json::array();
+	auto edges_to_json = [](const std::vector<Edge*>& edge_list) {
+		json arr = json::array();
+		for (const auto& edge : edge_list) {
+			if (!edge || !edge->from || !edge->to) continue;
 
-		for (const auto& edge : graph->mst) {
 			json edge_json;
-
 			edge_json["from"] = {
-				{ "x", edge->from->x },
-				{ "y", edge->from->y }
+				{ "x",  edge->from->x },
+				{ "y",  edge->from->y },
+				{ "sp", edge->from->steiner ? 1 : 0 }
 			};
 
 			edge_json["to"] = {
-				{ "x", edge->to->x },
-				{ "y", edge->to->y }
+				{ "x",  edge->to->x },
+				{ "y",  edge->to->y },
+				{ "sp", edge->to->steiner ? 1 : 0 }
 			};
 
-			net_json["edges"].push_back(edge_json);
+			arr.push_back(edge_json);
 		}
-		root["nets"].push_back(net_json);
+		return arr;
+		};
 
+	for (const auto& graph : graphs) {
+		json net_json;
+		net_json["net_id"] = graph->net_id;
+
+		net_json["mst"] = {
+			{ "edges", edges_to_json(graph->mst) }
+		};
+
+		net_json["steiner"] = {
+			{ "edges", edges_to_json(graph->steiner) }
+		};
+
+		root["nets"].push_back(net_json);
 	}
 
 	out << root.dump(2) << std::endl;
 }
-
 
 bool Process::isEdgeCrossObstacles(const Edge* _edge)
 {
