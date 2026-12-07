@@ -47,6 +47,12 @@ def point_from_json(point, net_id):
 
 
 def required_nets(input_data):
+    """@brief Извлекает терминалы обязательных сетей из входного JSON.
+    @param input_data Десериализованное содержимое входного файла.
+    @return Пара ``({net_id: {(x, y), ...}}, None)`` или ``(None, ошибка)``.
+    @details Поддерживает основной формат с массивом ``nets`` и упрощённый
+    формат с корневым массивом ``terminals``.
+    """
     if not isinstance(input_data, dict):
         return None, "Входной JSON должен быть словарем."
 
@@ -84,6 +90,10 @@ def required_nets(input_data):
 
 
 def output_nets(output_data):
+    """@brief Нормализует контейнер сетей выходного JSON.
+    @param output_data Десериализованное содержимое выходного файла.
+    @return Пара ``(список_сетей, None)`` или ``(None, ошибка_формата)``.
+    """
     if isinstance(output_data, list):
         return output_data, None
     if isinstance(output_data, dict) and "nets" in output_data and isinstance(output_data["nets"], list):

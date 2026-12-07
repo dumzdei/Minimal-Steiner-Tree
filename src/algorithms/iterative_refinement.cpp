@@ -1,5 +1,10 @@
 #include "SteinerAlgorithms.hpp"
 
+/** @file iterative_refinement.cpp
+ * @brief Р РµР°Р»РёР·Р°С†РёСЏ РёС‚РµСЂР°С‚РёРІРЅРѕРіРѕ СѓР»СѓС‡С€РµРЅРёСЏ РґРµСЂРµРІР° РЁС‚РµР№РЅРµСЂР°.
+ */
+
+/** @brief Р’СЂРµРјРµРЅРЅР°СЏ СЃРёСЃС‚РµРјР° РЅРµРїРµСЂРµСЃРµРєР°СЋС‰РёС…СЃСЏ РјРЅРѕР¶РµСЃС‚РІ, РёРЅРґРµРєСЃРёСЂРѕРІР°РЅРЅР°СЏ СѓР·Р»Р°РјРё. */
 struct NodeDSU {
     std::unordered_map<Node*, Node*> parent;
 
@@ -25,7 +30,9 @@ struct NodeDSU {
     }
 };
 
-// Пересчёт MST только на текущих вершинах graph->nodes (используется при прунинге)
+/** @brief РЎС‚СЂРѕРёС‚ MST РїРѕР»РЅРѕРіРѕ РіСЂР°С„Р° РїРѕ С‚РµРєСѓС‰РµРјСѓ РЅР°Р±РѕСЂСѓ Р°РєС‚РёРІРЅС‹С… СѓР·Р»РѕРІ.
+ * @param graph Р“СЂР°С„, РІ РєРѕС‚РѕСЂРѕРј Р·Р°РјРµРЅСЏСЋС‚СЃСЏ `mst` Рё СЃСѓРјРјР°СЂРЅС‹Р№ РІРµСЃ.
+ */
 void rebuild_mst_for_current_nodes(Graph* graph) {
     struct TempEdge {
         Node* u;
@@ -74,7 +81,10 @@ void rebuild_mst_for_current_nodes(Graph* graph) {
     graph->weight = static_cast<double>(total_weight);
 }
 
-// Удаление вырожденных точек Штейнера (степень <= 2), которые стали лишними
+/** @brief РЈРґР°Р»СЏРµС‚ РЅРµС‚РµСЂРјРёРЅР°Р»СЊРЅС‹Рµ СѓР·Р»С‹ СЃС‚РµРїРµРЅРё РЅРµ Р±РѕР»РµРµ РґРІСѓС….
+ * @param graph РћР±СЂР°Р±Р°С‚С‹РІР°РµРјС‹Р№ РіСЂР°С„.
+ * @param initial_terminal_count Р§РёСЃР»Рѕ С‚РµСЂРјРёРЅР°Р»РѕРІ РІ РЅР°С‡Р°Р»Рµ СѓС‚РѕС‡РЅРµРЅРёСЏ.
+ */
 void prune_useless_steiner_nodes(Graph* graph, size_t initial_terminal_count) {
     bool changed = true;
     while (changed) {
@@ -86,15 +96,15 @@ void prune_useless_steiner_nodes(Graph* graph, size_t initial_terminal_count) {
             degree[e->to]++;
         }
 
-        // Проверяем только добавленные точки Штейнера (индексы >= initial_terminal_count)
+        // РћР±СЂР°Р±Р°С‚С‹РІР°СЋС‚СЃСЏ С‚РѕР»СЊРєРѕ РґРѕР±Р°РІР»РµРЅРЅС‹Рµ РЅРµС‚РµСЂРјРёРЅР°Р»СЊРЅС‹Рµ СѓР·Р»С‹.
         for (size_t i = graph->nodes.size(); i > initial_terminal_count; --i) {
             size_t idx = i - 1;
             Node* steiner = graph->nodes[idx];
 
             if (degree[steiner] <= 2) {
-                // Удаляем из активных вершин графа (сам объект остаётся валидным для старых рёбер в graph->edges)
+                // РЈРґР°Р»С‘РЅРЅС‹Р№ РєР°РЅРґРёРґР°С‚ Р±РѕР»СЊС€Рµ РЅРµ СЏРІР»СЏРµС‚СЃСЏ С‡Р°СЃС‚СЊСЋ Р°РєС‚РёРІРЅРѕРіРѕ РіСЂР°С„Р°.
                 graph->nodes.erase(graph->nodes.begin() + idx);
-                // Возвращаем в пул кандидатов, так как в комментариях указано, что там владеют удалением
+                                // Р’РѕР·РІСЂР°С‰Р°РµС‚СЃСЏ РІ РїСѓР» РєР°РЅРґРёРґР°С‚РѕРІ, РєРѕС‚РѕСЂС‹Рј РІР»Р°РґРµРµС‚ Graph.
                 graph->CandidateNodesToSteiner.push_back(steiner);
 
                 rebuild_mst_for_current_nodes(graph);
@@ -105,7 +115,13 @@ void prune_useless_steiner_nodes(Graph* graph, size_t initial_terminal_count) {
     }
 }
 
-// Расчёт веса MST для текущего дерева + одного кандидата (без аллокаций в куче)
+/** @brief РћС†РµРЅРёРІР°РµС‚ РІРµСЃ MST РїРѕСЃР»Рµ РїСЂРёСЃРѕРµРґРёРЅРµРЅРёСЏ РѕРґРЅРѕРіРѕ РєР°РЅРґРёРґР°С‚Р°.
+ * @param active_nodes РўРµРєСѓС‰РёР№ РЅР°Р±РѕСЂ Р°РєС‚РёРІРЅС‹С… СѓР·Р»РѕРІ.
+ * @param current_mst Р С‘Р±СЂР° С‚РµРєСѓС‰РµРіРѕ MST.
+ * @param candidate РџСЂРѕРІРµСЂСЏРµРјС‹Р№ РєР°РЅРґРёРґР°С‚ РЁС‚РµР№РЅРµСЂР°.
+ * @param out_tree_pairs РџРѕР»СѓС‡Р°РµС‚ РїР°СЂС‹ РєРѕРЅС†РѕРІ СЂС‘Р±РµСЂ РѕС†РµРЅС‘РЅРЅРѕРіРѕ РґРµСЂРµРІР°.
+ * @return РЎСѓРјРјР°СЂРЅР°СЏ РјР°РЅС…СЌС‚С‚РµРЅСЃРєР°СЏ РґР»РёРЅР° РѕС†РµРЅС‘РЅРЅРѕРіРѕ MST.
+ */
 int evaluate_candidate_mst(
     const std::vector<Node*>& active_nodes,
     const std::vector<Edge*>& current_mst,
@@ -124,12 +140,12 @@ int evaluate_candidate_mst(
     std::vector<TempEdge> pool;
     pool.reserve(current_mst.size() + active_nodes.size());
 
-    // 1. Добавляем рёбра текущего MST
+    // РЎРѕС…СЂР°РЅСЏРµРј СЂС‘Р±СЂР° С‚РµРєСѓС‰РµРіРѕ MST.
     for (Edge* e : current_mst) {
         pool.push_back({ e->from, e->to, e->distance });
     }
 
-    // 2. Добавляем рёбра от кандидата ко всем текущим вершинам (манхэттенское расстояние)
+    // РЎРѕРµРґРёРЅСЏРµРј РєР°РЅРґРёРґР°С‚Р° СЃРѕ РІСЃРµРјРё Р°РєС‚РёРІРЅС‹РјРё СѓР·Р»Р°РјРё.
     for (Node* n : active_nodes) {
         int dist = std::abs(n->x - candidate->x) + std::abs(n->y - candidate->y);
         pool.push_back({ n, candidate, dist });
@@ -142,7 +158,7 @@ int evaluate_candidate_mst(
     out_tree_pairs.reserve(active_nodes.size());
 
     int total_weight = 0;
-    size_t target_edges = active_nodes.size(); // (N + 1) вершин -> N рёбер
+    const size_t target_edges = active_nodes.size(); // РџРѕСЃР»Рµ РґРѕР±Р°РІР»РµРЅРёСЏ СѓР·Р»Р° С‚СЂРµР±СѓРµС‚СЃСЏ N СЂС‘Р±РµСЂ.
 
     for (const auto& te : pool) {
         if (dsu.unite(te.u, te.v)) {
@@ -157,6 +173,7 @@ int evaluate_candidate_mst(
     return total_weight;
 }
 
+/** @brief РС‚РµСЂР°С‚РёРІРЅРѕ РґРѕР±Р°РІР»СЏРµС‚ РєР°РЅРґРёРґР°С‚Р° СЃ РјР°РєСЃРёРјР°Р»СЊРЅС‹Рј РїРѕР»РѕР¶РёС‚РµР»СЊРЅС‹Рј РІС‹РёРіСЂС‹С€РµРј. */
 void algorithm::Iterative_refinement(Graph* graph_) {
     if (graph_->nodes.size() < 3 || graph_->CandidateNodesToSteiner.empty()) {
         return;
