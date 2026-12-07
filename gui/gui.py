@@ -1,3 +1,9 @@
+"""@file gui.py
+@brief Графический редактор входных JSON и просмотрщик результата.
+@details Интерфейс позволяет открыть и сохранить конфигурацию, асинхронно
+запустить C++-вычислитель, проверить JSON-результат и отрисовать его рёбра.
+"""
+
 import json
 import sys
 from pathlib import Path
@@ -44,6 +50,11 @@ OUTPUT_DIR = Path(__file__).resolve().parents[1] / "output"
 
 
 class ResultWindow(QMainWindow):
+    """@brief Окно визуализации рёбер рассчитанного дерева Штейнера.
+    @details Преобразует выходные JSON-рёбра в сегменты Matplotlib и назначает
+    цвет каждой сети по её порядковому номеру.
+    """
+
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.result_data: dict[str, Any] | list[Any] | None = None
@@ -62,6 +73,9 @@ class ResultWindow(QMainWindow):
         self._draw_placeholder()
 
     def show_result(self, data: dict[str, Any] | list[Any]) -> None:
+        """@brief Загружает выходные данные в окно и выводит его на передний план.
+        @param data JSON-объект с ``nets`` либо список сетей.
+        """
         self.result_data = data
         self.draw_result()
         self.show()
@@ -69,6 +83,10 @@ class ResultWindow(QMainWindow):
         self.activateWindow()
 
     def draw_result(self) -> None:
+        """@brief Перерисовывает полотно Matplotlib из сохранённого результата.
+        @details Некорректные записи рёбер пропускаются, не прерывая показ
+        остальных сетей.
+        """
         self.axes.clear()
         if self.result_data is None:
             self._draw_placeholder()
@@ -116,6 +134,7 @@ class ResultWindow(QMainWindow):
         self.canvas.draw_idle()
 
     def _draw_placeholder(self) -> None:
+        """@brief Отображает подсказку до загрузки корректного результата."""
         self.axes.clear()
         self.axes.text(0.5, 0.5, "Запустите расчёт, чтобы увидеть результат", ha="center", va="center", transform=self.axes.transAxes)
         self.axes.set_axis_off()
@@ -123,6 +142,11 @@ class ResultWindow(QMainWindow):
 
 
 class SteinerTreeWindow(QMainWindow):
+    """@brief Главное окно подготовки, выполнения и проверки расчёта.
+    @details Управляет вкладками JSON-входов, отдельным процессом вычислителя,
+    журналом запуска и окном визуализации результата.
+    """
+
     def __init__(self) -> None:
         super().__init__()
         self.current_input: Path | None = None
@@ -283,6 +307,10 @@ class SteinerTreeWindow(QMainWindow):
             self.load_input(Path(filename))
 
     def load_input(self, path: Path) -> None:
+        """@brief Открывает проверенный входной JSON в новой или существующей вкладке.
+        @param path Путь к JSON-конфигурации.
+        @details Перед созданием редактора проверяет UTF-8 и синтаксис JSON.
+        """
         path = path.resolve()
         for editor, open_path in self.input_editors.items():
             if open_path == path:
@@ -307,6 +335,9 @@ class SteinerTreeWindow(QMainWindow):
         self.statusBar().showMessage(f"Открыт {path.name}")
 
     def save_input(self) -> bool:
+        """@brief Сохраняет активный входной JSON по исходному пути.
+        @return `True` при успешной сериализации и записи.
+        """
         editor = self._active_editor()
         if editor is None:
             self._show_error("Нет входного файла", "Откройте и выберите входной JSON-файл.")
@@ -314,6 +345,9 @@ class SteinerTreeWindow(QMainWindow):
         return self._write_input(editor, self.input_editors[editor])
 
     def save_input_as(self) -> bool:
+        """@brief Запрашивает путь и сохраняет активный JSON под новым именем.
+        @return `True`, если пользователь выбрал путь и сохранение удалось.
+        """
         editor = self._active_editor()
         if editor is None:
             self._show_error("Нет входного файла", "Откройте и выберите входной JSON-файл.")
@@ -327,6 +361,11 @@ class SteinerTreeWindow(QMainWindow):
         return self._write_input(editor, path)
 
     def _write_input(self, editor: QPlainTextEdit, path: Path) -> bool:
+        """@brief Валидирует и форматированно записывает содержимое редактора.
+        @param editor Редактор входного JSON.
+        @param path Целевой путь файла.
+        @return `True`, если JSON сохранён с отступами и UTF-8.
+        """
         try:
             data = json.loads(editor.toPlainText())
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -352,6 +391,10 @@ class SteinerTreeWindow(QMainWindow):
         self.load_result(RESULT_PATH)
 
     def load_result(self, path: Path) -> bool:
+        """@brief Загружает выходной JSON и открывает его визуализацию.
+        @param path Путь к результату вычисления.
+        @return `True`, если данные имеют контейнер сетей допустимого формата.
+        """
         path = path.resolve()
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -367,6 +410,10 @@ class SteinerTreeWindow(QMainWindow):
         return True
 
     def run(self) -> None:
+        """@brief Сохраняет ввод и запускает C++-расчёт отдельным процессом.
+        @details Вывод дочерней программы направляется в журнал; результат
+        записывается в фиксированный файл ``output/result.json``.
+        """
         if self.process is not None:
             return
         if not self.save_input():
@@ -421,6 +468,10 @@ class SteinerTreeWindow(QMainWindow):
         self.statusBar().showMessage("Выполняется расчёт..." if running else "Готово")
 
     def validate_result(self) -> None:
+        """@brief Проверяет текущий результат относительно активного входа.
+        @details Использует общую функцию ``validator.validate`` и выводит
+        пользователю результат либо текст ошибки.
+        """
         if not self.save_input():
             return
         editor = self._active_editor()
@@ -460,6 +511,9 @@ class SteinerTreeWindow(QMainWindow):
 
 
 def main() -> int:
+    """@brief Создаёт приложение Qt и запускает главное окно.
+    @return Код завершения цикла обработки событий Qt.
+    """
     app = QApplication(sys.argv)
     app.setApplicationName("Steiner Tree")
     window = SteinerTreeWindow()

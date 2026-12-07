@@ -1,5 +1,10 @@
 #include "mstAlgorithms.hpp"
 
+/** @file mstAlgorithms.cpp
+ * @brief Реализации алгоритмов минимального остовного дерева.
+ */
+
+/** @brief Сравнивает рёбра по неубыванию манхэттенской длины. */
 bool compare(const Edge* _edge1, const Edge* _edge2)
 {
 	return _edge1->distance < _edge2->distance;

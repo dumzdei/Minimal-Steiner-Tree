@@ -180,7 +180,7 @@
     }
   ],
   "steiner_params": {
-    "algorithm": "hanan_grid_greedy",
+    "algorithm": "hanan_grid_exact",
     "hanan_grid_enabled": true,
     "point_generation": "hanan",
     "obstacle_aware": true,

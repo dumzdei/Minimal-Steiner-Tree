@@ -1,6 +1,11 @@
 #include "Process.hpp"
 using json = nlohmann::json;
 
+/** @file Process.cpp
+ * @brief Реализация координации графов, алгоритмов и JSON-экспорта.
+ */
+
+/** @brief Создаёт полный граф и служебные индексы для каждой входной сети. */
 void Process::createGraphsFromFile()
 {
 	for (const auto& net : lib.nets)
@@ -29,6 +34,7 @@ void Process::createGraphsFromFile()
 
 }
 
+/** @brief Строит MST, Hanan-кандидаты и выбранное дерево для каждой сети. */
 void Process::buildTreesForGraphs()
 {
 	for (auto& graph_ : graphs)
@@ -70,6 +76,14 @@ void Process::buildTreesForGraphs()
 
 	}
 }
+
+/**
+ * @brief Сериализует построенные рёбра Штейнера в выходной JSON.
+ * @details Для каждой сети создаёт объект с `net_id` и массивом `edges`.
+ * Каждое ребро представляется координатами его начальной и конечной точек;
+ * записываются рёбра из `Graph::steiner`, а не из промежуточного MST.
+ * @param out Открытый поток, в который записывается JSON-документ.
+ */
 void Process::writeGraphsToFile(std::ostream& out) {
 	json root;
 	root["nets"] = json::array();
@@ -146,6 +160,7 @@ void Process::writeGraphsToFile(std::ostream& out) {
 	out << root.dump(2) << std::endl;
 };*/
 
+/** @brief Проверяет пересечение охватывающего прямоугольника ребра с препятствием. */
 bool Process::isEdgeCrossObstacles(const Edge* _edge)
 {
 	int minX = std::min(_edge->from->x, _edge->to->x);

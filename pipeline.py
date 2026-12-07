@@ -1,3 +1,9 @@
+"""@file pipeline.py
+@brief Командный конвейер сборки, запуска и валидации дерева Штейнера.
+@details Модуль может собрать C++-исполняемый файл при отсутствии, выполнить его
+для одной или нескольких пар JSON-файлов и проверить связность результата.
+"""
+
 import argparse
 import shutil
 import subprocess
@@ -16,6 +22,11 @@ DEFAULT_EXECUTABLE = PROJECT_ROOT / ("SteinerTree.exe" if sys.platform == "win32
 
 
 def ensure_gui_environment():
+    """@brief Создаёт окружение GUI и устанавливает его зависимости.
+    @return `True`, если `.venv` готов к сборке GUI; иначе `False`.
+    @details Использует текущий интерпретатор для создания виртуального
+    окружения и устанавливает PyQt6, Matplotlib и PyInstaller.
+    """
     if not VENV_PYTHON.is_file():
         print("Создание виртуального окружения .venv...")
         try:
@@ -58,6 +69,9 @@ def ensure_gui_environment():
 
 
 def launch_gui():
+    """@brief Собирает при необходимости и запускает графический интерфейс.
+    @return `True`, если процесс GUI был успешно создан.
+    """
     if not ensure_gui_executable():
         return False
     try:
@@ -69,6 +83,11 @@ def launch_gui():
 
 
 def ensure_gui_executable():
+    """@brief Гарантирует наличие автономного исполняемого файла GUI.
+    @return `True`, если `SteinerTreeGUI.exe` существует или успешно собран.
+    @details При отсутствии бинарного файла создаёт Python-окружение и вызывает
+    CMake для конфигурации и сборки цели `SteinerTreeGUI`.
+    """
     if GUI_EXECUTABLE.is_file():
         return True
     if not ensure_gui_environment():
@@ -106,7 +125,12 @@ def ensure_gui_executable():
 
 
 def ensure_executable(executable_path):
-    """Configures and incrementally builds the bundled C++ program when needed."""
+    """@brief Гарантирует наличие C++-исполняемого файла вычислителя.
+    @param executable_path Ожидаемый путь к программе `SteinerTree`.
+    @return `True`, если программа уже существует или успешно собрана.
+    @details Настраивает каталог `build` и инкрементально собирает цель
+    `SteinerTree`, только если ожидаемый исполняемый файл отсутствует.
+    """
     executable = Path(executable_path)
     if executable.is_file():
         return True
@@ -143,6 +167,13 @@ def ensure_executable(executable_path):
 
 
 def run_pipeline(input_json_path, output_json_path, cpp_executable_path=DEFAULT_EXECUTABLE):
+    """@brief Выполняет расчёт для одной конфигурации и валидирует результат.
+    @param input_json_path Путь к входному JSON.
+    @param output_json_path Путь для выходного JSON.
+    @param cpp_executable_path Путь к C++-исполняемому файлу.
+    @return `True` только при успешном расчёте и проверке связности.
+    @details Время работы дочерней C++-программы ограничено десятью секундами.
+    """
     input_path = Path(input_json_path)
     output_path = Path(output_json_path)
     executable_path = Path(cpp_executable_path)
@@ -192,6 +223,12 @@ def run_pipeline(input_json_path, output_json_path, cpp_executable_path=DEFAULT_
 
 
 def parse_arguments():
+    """@brief Разбирает аргументы CLI.
+    @return Пара `(arguments, jobs)`, где `jobs` — пары входного и выходного
+    путей; при `--gui` это пустой кортеж.
+    @details Завершает работу через `ArgumentParser.error`, если задания не
+    образуют пары или режим GUI передан вместе с заданиями.
+    """
     parser = argparse.ArgumentParser(
         description="Запускает алгоритмы и проверяет их JSON-результаты."
     )

@@ -1,12 +1,22 @@
 #include "Process.hpp"
-#include <iostream>
+#include <execution>
 #include <fstream>
-#include <execution> 
+#include <iostream>
 
+/**
+ * @file main.cpp
+ * @brief Консольная точка входа вычислительного ядра.
+ * @details Принимает аргументы `<input_json> <output_json>`, строит маршруты
+ * для всех сетей входной конфигурации и записывает их в выходной JSON.
+ */
 
-
-int main(int argc, char* argv[])
-{
+/**
+ * @brief Запускает конвейер чтения конфигурации, построения и сериализации.
+ * @param argc Число аргументов командной строки.
+ * @param argv Аргументы; требуются путь к входному и выходному JSON.
+ * @return `0` при успехе, `1` при ошибке аргументов, файла или JSON.
+ */
+int main(int argc, char* argv[]) {
     if (argc != 3) {
         std::cerr << "Usage: SteinerTree <input_json> <output_json>" << std::endl;
         return 1;

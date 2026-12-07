@@ -2,6 +2,11 @@
 #include <GraphStruct.hpp>
 using json = nlohmann::json;
 
+/** @file GraphStruct.cpp
+ * @brief Реализация владения узлами, рёбрами и полным графом сети.
+ */
+
+/** @brief Создаёт терминальный узел по явным координатам. */
 Node::Node(int x, int y) {
 	this->x = x;
 	this->y = y;
@@ -17,6 +22,7 @@ Edge::~Edge()
 
 }
 
+/** @brief Создаёт полный граф сети на основе её терминалов. */
 Graph::Graph(Process* work, const Net& net) {
 	this->net_id = net.net_id;
 	for (int i = 0; i < net.terminals.size(); i++)
@@ -44,6 +50,7 @@ Graph::Graph(Process* work, const Net& net) {
 	}
 }
 
+/** @brief Освобождает принадлежащие графу рёбра, узлы и непринятых кандидатов. */
 Graph::~Graph() {
 	for (Edge* edge : this->edges) 
 	{
@@ -59,6 +66,7 @@ Graph::~Graph() {
 	}
 }
 
+/** @brief Создаёт ребро и вычисляет его манхэттенскую длину. */
 Edge::Edge(Node* from, Node* to) {
 	this->from = from;
 	this->to = to;
