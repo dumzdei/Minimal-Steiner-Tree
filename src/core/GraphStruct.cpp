@@ -64,6 +64,9 @@ Graph::~Graph() {
 	{
 		delete node;
 	}
+	/*for (Edge* edge : this->steiner) {
+		delete edge;
+	}*/
 }
 
 /** @brief Создаёт ребро и вычисляет его манхэттенскую длину. */

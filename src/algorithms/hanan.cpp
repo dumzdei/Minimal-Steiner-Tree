@@ -189,8 +189,8 @@ void algorithm::Hanan_grid_greedy(Graph* graph) {
 	unvisitedNodes_.erase(startTerminalB);
 
 	auto addGreedyLForm = [&](Node* termA, Node* termB, Node* steiner) {
-		const bool isSameAsA = termA == steiner;
-		const bool isSameAsB = termB == steiner;
+		const bool isSameAsA = *termA == *steiner;
+		const bool isSameAsB = *termB == *steiner;
 		const GridPoint bend = (isSameAsA || isSameAsB)
 			? GridPoint{ termA->x, termB->y }
 			: GridPoint{ steiner->x, steiner->y };
